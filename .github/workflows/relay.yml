@@ -1,4 +1,4 @@
-# CustoMapsCoD relay: every 5 minutes, asks the game servers and sends their status to the site.
+# CustoMapsCoD relay: started by the site when a visitor is there, asks the game servers and sends their status to the site.
 name: Game servers relay
 
 on:
