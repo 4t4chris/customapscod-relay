@@ -1,11 +1,17 @@
-# CustoMapsCoD relay: started by the site when a visitor is there, asks the game servers and sends their status to the site.
+# CustoMapsCoD relay: started by the site when a visitor is there, asks the game servers every minute for 10 minutes
+# and publishes their status in the branch "status" of this repository, where the site fetches it.
 name: Game servers relay
 
 on:
-  workflow_dispatch:         # "Run workflow" button, to test
+  workflow_dispatch:         # started by the site (with the list of servers), or the "Run workflow" button to test
+    inputs:
+      servers:
+        description: "List of servers (JSON), given by the site. Empty = the last list."
+        required: false
+        default: ""
 
 permissions:
-  contents: write            # only to keep the repository active (see the last step)
+  contents: write            # to update the branch "status" (and keep the repository active, see the last step)
 
 concurrency:
   group: relay
@@ -18,10 +24,10 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - name: Ask the servers and send their status to the site
+      - name: Ask the servers and publish their status
         env:
-          SITE_URL: ${{ secrets.SITE_URL }}
-          RELAY_KEY: ${{ secrets.RELAY_KEY }}
+          SERVERS: ${{ inputs.servers }}
+          GH_TOKEN: ${{ github.token }}
           ROUNDS: "10"
         run: python3 relay.py
 
